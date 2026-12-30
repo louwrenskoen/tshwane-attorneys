@@ -71,7 +71,7 @@
   .lkd-civic summary::-webkit-details-marker { display: none; }
   .lkd-civic-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 12px;
     padding: 16px;
   }
@@ -159,7 +159,7 @@
   }
   .lkd-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 14px;
   }
   .lkd-card {
@@ -458,20 +458,23 @@
 <script>
 (function() {
   var lastHeight = 0;
-  var root = document.querySelector('.lkd-root');
+  var root = document.querySelector(".lkd-root");
   function postHeight() {
-    if (!root || !window.parent || window.parent === window) return;
+    if (!root) return;
+    if (!window.parent || window.parent === window) return;
     var h = Math.ceil(root.getBoundingClientRect().height);
-    if (h > 0 && h !== lastHeight) {
-      lastHeight = h;
-      window.parent.postMessage({ type: 'lkd-height', height: h }, '*');
+    if (h > 0) {
+      if (h !== lastHeight) {
+        lastHeight = h;
+        window.parent.postMessage({ type: "lkd-height", height: h }, "*");
+      }
     }
   }
   window.__lkdPostHeight = postHeight;
-  window.addEventListener('load', postHeight);
-  window.addEventListener('resize', postHeight);
-  if (typeof ResizeObserver !== 'undefined' && root) {
-    new ResizeObserver(postHeight).observe(root);
+  window.addEventListener("load", postHeight);
+  window.addEventListener("resize", postHeight);
+  if (typeof ResizeObserver !== "undefined") {
+    if (root) new ResizeObserver(postHeight).observe(root);
   }
   postHeight();
 })();
